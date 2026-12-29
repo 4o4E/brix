@@ -11,7 +11,8 @@ test('mimeOf: known extensions map correctly', () => {
 });
 
 test('mimeOf: unknown / no extension → octet-stream', () => {
-  assert.equal(mimeOf('weird.xyz'), 'application/octet-stream');
+  assert.equal(mimeOf('weird.unknownext'), 'application/octet-stream');
+  assert.equal(mimeOf('file.constructor'), 'application/octet-stream');
   assert.equal(mimeOf('no-ext'), 'application/octet-stream');
   assert.equal(mimeOf(''), 'application/octet-stream');
 });

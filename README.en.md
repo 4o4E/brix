@@ -139,7 +139,7 @@ The other execution mode besides whole scripts: send one browser primitive at a 
 | `press` | `key` | press a key |
 | `select` / `hover` | `target`(, `value`) | select option / hover |
 | `scroll` | `direction`, `amount?` | scroll |
-| `upload` | `target`, `files` | upload files (base64/dataUrl, host paths rejected) |
+| `upload` | `target`, `files` | Upload base64/dataUrl, not host paths. Type priority: `mimeType`, data URL type, filename extension, then `application/octet-stream`. |
 | `eval` | `source` | run JS in the page (string) |
 | `waitForSelector` / `waitForLoad` / `waitForUrl` | … | wait for a condition |
 | `text` / `attr` / `count` / `content` / `url` / `title` | `selector?` | read page info |

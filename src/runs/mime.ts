@@ -1,39 +1,9 @@
-// 文件名/runId 校验 + 扩展名 → mime 小表
-//
-// 设计取舍：
-// - 不引第三方 mime 库（依赖最小）；表里只列常见浏览器下载类型，其他统一 octet-stream
-// - sanitizeName 用 deny-list 思路：先按白名单正则筛掉所有"不像文件名"的输入，再单独排除 `.` 开头
-
-import { extname } from 'node:path';
-
-const MIME_TABLE: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.pdf': 'application/pdf',
-  '.zip': 'application/zip',
-  '.tar': 'application/x-tar',
-  '.gz': 'application/gzip',
-  '.json': 'application/json',
-  '.txt': 'text/plain; charset=utf-8',
-  '.html': 'text/html; charset=utf-8',
-  '.htm': 'text/html; charset=utf-8',
-  '.csv': 'text/csv; charset=utf-8',
-  '.xml': 'application/xml',
-  '.mp3': 'audio/mpeg',
-  '.mp4': 'video/mp4',
-  '.webm': 'video/webm',
-  '.mov': 'video/quicktime',
-  '.wav': 'audio/wav',
-  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-};
+import { fileMime } from '../../skills/brix-browser/scripts/mime.mjs';
 
 export function mimeOf(filename: string): string {
-  return MIME_TABLE[extname(filename).toLowerCase()] ?? 'application/octet-stream';
+  const type = fileMime(filename);
+  return type === 'text/plain' || type === 'text/html' || type === 'text/csv'
+    ? `${type}; charset=utf-8` : type;
 }
 
 const NAME_RE = /^[A-Za-z0-9._-]{1,255}$/;

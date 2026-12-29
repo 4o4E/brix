@@ -1,8 +1,9 @@
 import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { fileMime } from './mime.mjs';
 
 export class BrixError extends Error {
   constructor(code, details = {}) {
@@ -124,11 +125,9 @@ export function clientFromEnv(env = process.env) {
   return new BrixClient(env.BRIX_API_URL?.trim() || `http://${address}:${env.BRIX_HTTP_PORT?.trim() || '9233'}`, env.BRIX_TOKEN);
 }
 
-const mime = new Map(Object.entries({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', pdf: 'application/pdf', txt: 'text/plain', json: 'application/json' }));
-
 export async function localFile(path) {
   const bytes = await readFile(path).catch(() => { throw new BrixError('file_read_failed', { path }); });
-  return { filename: basename(path), mimeType: mime.get(extname(path).slice(1).toLowerCase()) ?? 'application/octet-stream', base64: bytes.toString('base64') };
+  return { filename: basename(path), mimeType: fileMime(path), base64: bytes.toString('base64') };
 }
 
 export async function saveScreenshot(path, response) {

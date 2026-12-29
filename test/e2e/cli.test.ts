@@ -24,7 +24,11 @@ test('CLI 等待本次结果，保留断线状态，取回完整下载', { timeo
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`<button id="search">Search</button><a href="/download" id="download">Download</a>
       <p id="result" data-query="old">Original</p><p id="clicks">0</p>
+      <input type="file" multiple id="files"><p id="types"></p>
       <script>
+        document.querySelector('#files').onchange = event => {
+          document.querySelector('#types').textContent = Array.from(event.target.files, f => f.type).join(',');
+        };
         document.querySelector('#search').onclick = () => {
           const clicks = document.querySelector('#clicks');
           const n = Number(clicks.textContent) + 1;
@@ -63,6 +67,12 @@ test('CLI 等待本次结果，保留断线状态，取回完整下载', { timeo
   }
   const { sessionId } = await ok('session', 'open', site.baseUrl);
   const session = ['--session', sessionId];
+  const files = ['clip.MP4', 'clip.webm', 'clip.mov', 'archive.zip', 'archive.7z', 'archive.tar.gz', 'unknown.noext123']
+    .map(name => join(brix.dataDir, name));
+  await Promise.all(files.map(path => writeFile(path, 'payload')));
+  await ok('page', 'upload', '#files', ...files, ...session);
+  assert.equal((await ok('page', 'read', 'text', '#types', ...session)).result,
+    'video/mp4,video/webm,video/quicktime,application/zip,application/x-7z-compressed,application/gzip,application/octet-stream');
   const local = join(brix.dataDir, 'search.mjs');
   const input = join(brix.dataDir, 'search.json');
   await writeFile(local, `export async function runInSession(brix) {

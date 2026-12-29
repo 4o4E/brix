@@ -31,6 +31,7 @@
   },
   "scripts": {
     "brix": "node skills/brix-browser/scripts/cli.mjs",
+    "generate:mime": "node scripts/generate-mime.mjs",
     "lens": "tsx scripts/google-lens.ts",
     "login": "tsx scripts/login.ts",
     "zhihu": "tsx scripts/zhihu.ts",
@@ -55,6 +56,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "mime-types": "^3.0.2",
     "tsx": "^4.19.0"
   }
 }

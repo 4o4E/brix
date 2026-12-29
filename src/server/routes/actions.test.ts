@@ -63,6 +63,27 @@ function fakeSession(): BrixSession {
   return { sessionId: 'unit', page: {} as never, createdAt: 0, lastActiveAt: 0 };
 }
 
+test('upload: setInputFiles 保留显式 MIME，其次取 data URL 和文件名', async () => {
+  const session = fakeSession();
+  let received: unknown;
+  session.page = {
+    url: () => 'about:blank',
+    waitForSelector: async () => ({ setInputFiles: async (files: unknown) => { received = files; } }),
+  } as never;
+  await executeAction(session, {
+    op: 'upload', target: '#files', files: [
+      { filename: 'clip.bin', mimeType: 'video/mp4', dataUrl: 'data:text/plain;base64,YQ==' },
+      { filename: 'clip.mov', dataUrl: 'data:video/webm;base64,Yg==' },
+      { filename: 'clip.MOV', base64: 'Yw==' },
+    ],
+  });
+  assert.deepEqual(received, [
+    { name: 'clip.bin', mimeType: 'video/mp4', buffer: Buffer.from('a') },
+    { name: 'clip.mov', mimeType: 'video/webm', buffer: Buffer.from('b') },
+    { name: 'clip.MOV', mimeType: 'video/quicktime', buffer: Buffer.from('c') },
+  ]);
+});
+
 test('executeAction: 缺 op → BadActionError', async () => {
   await assert.rejects(() => executeAction(fakeSession(), {}), (e) => e instanceof BadActionError);
 });

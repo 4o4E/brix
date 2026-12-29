@@ -141,7 +141,7 @@ npm run gemini-draw -- --json-args '{"prompt":"画一只猫"}'
 | `press` | `key` | 按键 |
 | `select` / `hover` | `target`(, `value`) | 选项 / 悬停 |
 | `scroll` | `direction`, `amount?` | 滚动 |
-| `upload` | `target`, `files` | 投文件（base64/dataUrl，不接受宿主路径） |
+| `upload` | `target`, `files` | 上传 base64/dataUrl，不接受宿主路径。类型依次取 `mimeType`、data URL 类型、文件扩展名；未知类型用 `application/octet-stream`。 |
 | `eval` | `source` | 页面内执行 JS（字符串） |
 | `waitForSelector` / `waitForLoad` / `waitForUrl` | … | 等待条件 |
 | `text` / `attr` / `count` / `content` / `url` / `title` | `selector?` | 读取页面信息 |

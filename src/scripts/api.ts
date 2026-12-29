@@ -12,6 +12,7 @@
 
 import type { Download, Page, ElementHandle } from 'patchright';
 import { extname } from 'node:path';
+import { fileMime } from '../../skills/brix-browser/scripts/mime.mjs';
 import type { Run } from '../runs/run.js';
 import type { Logger } from '../utils/logger.js';
 import { createBrowserRefContext, takeSnapshot, type BrowserRefContext, type FormatOptions } from '../browser/snapshot.js';
@@ -174,18 +175,20 @@ export function createBrixScriptApi(page: Page, run: Run, args: unknown, externa
       throw new Error('brix.setInputFiles: filename 必填');
     }
     let buffer: Buffer;
+    let dataUrlType: string | undefined;
     if (f.bytes instanceof Uint8Array) {
       buffer = Buffer.from(f.bytes);
     } else if (typeof f.dataUrl === 'string') {
       const m = /^data:([^;,]+);base64,(.*)$/.exec(f.dataUrl);
       if (!m) throw new Error('brix.setInputFiles: dataUrl 格式不对（要求 base64）');
+      dataUrlType = m[1];
       buffer = Buffer.from(m[2], 'base64');
     } else if (typeof f.base64 === 'string') {
       buffer = Buffer.from(f.base64, 'base64');
     } else {
       throw new Error('brix.setInputFiles: 需要 bytes / base64 / dataUrl 之一');
     }
-    const mimeType = f.mimeType || 'application/octet-stream';
+    const mimeType = f.mimeType || dataUrlType || fileMime(f.filename);
     return { name: f.filename, mimeType, buffer };
   };
 
